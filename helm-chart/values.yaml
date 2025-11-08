@@ -1,0 +1,46 @@
+replicaCountFrontend: 2
+replicaCountBackend: 2
+
+image:
+  frontend:
+    repository: ghcr.io/poojithasanipalli/event-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  backend:
+    repository: ghcr.io/poojithasanipalli/event-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+service:
+  frontend:
+    port: 80
+    targetPort: 80
+    type: ClusterIP
+  backend:
+    port: 4000
+    targetPort: 4000
+    type: ClusterIP
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: events.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - events.example.com
+      secretName: tls-events-example-com
+
+resources: {}
+
+autoscaling:
+  enabled: true
+  minReplicasFrontend: 2
+  maxReplicasFrontend: 5
+  targetCPUUtilizationPercentageFrontend: 60
+  minReplicasBackend: 2
+  maxReplicasBackend: 10
+  targetCPUUtilizationPercentageBackend: 60
